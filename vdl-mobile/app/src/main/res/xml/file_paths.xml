@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  FileProvider 的共享路径白名单。
+  只放开公共存储下的下载目录，不允许把应用私有目录或任意路径暴露给其他应用，
+  遵守最小权限原则。
+-->
+<paths>
+    <external-path
+        name="download"
+        path="Download/" />
+</paths>

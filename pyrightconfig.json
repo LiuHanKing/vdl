@@ -1,0 +1,11 @@
+{
+  "extraPaths": [
+    "vdl"
+  ],
+  "exclude": [
+    "**/.venv",
+    "**/build",
+    "**/.gradle",
+    "**/downloads"
+  ]
+}

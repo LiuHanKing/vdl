@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  只对本机回环地址放开明文 HTTP：App 的页面与接口都由进程内的 Python
+  服务提供，走的是 127.0.0.1。其余任何域名一律保持默认的「仅 HTTPS」，
+  避免为图省事把全局明文开关打开。
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>
