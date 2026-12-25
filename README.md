@@ -89,26 +89,45 @@ vdl/                      桌面版 + 手机版共用的 Python 核心
 └── version.py            版本号唯一来源（APP_NAME / VERSION）
 
 vdl-mobile/               Android 工程（Kotlin + Chaquopy + WebView）
-release.sh                版本迭代脚本：改版本号 → 提交 → 打平台标签
 ```
 
 ## 版本管理
 
 版本号只有一个来源：`vdl/version.py` 里的 `VERSION`。Gradle 构建时读取它推导 `versionName` 与 `versionCode`（`1.0.0 → 10000`），页面标题和桌面启动提示也由它渲染。
 
+迭代版本的顺序是：改 `VERSION` → 提交 → 打平台标签 → 推送。标签固定为 `android-vX.Y.Z` 与 `macos-vX.Y.Z`，用 annotated tag：
+
 ```bash
-./release.sh 1.0.1            # 两个平台都打标签
-./release.sh 1.0.1 android    # 只打 Android
-./release.sh 1.0.1 macos      # 只打 macOS
+# 1. 只改 vdl/version.py 里的 VERSION，然后提交
+git add vdl/version.py && git commit -m "发布 v1.0.1"
+
+# 2. 打标签（versionCode = 主*10000 + 次*100 + 补丁）
+git tag -a android-v1.0.1 -m "多用视频下载 Android 版 v1.0.1"
+git tag -a macos-v1.0.1 -m "多用视频下载 macOS 桌面版 v1.0.1"
+
+# 3. 推送分支与标签
+git push origin master --tags
 ```
 
-打出来的标签固定为 `android-vX.Y.Z` 与 `macos-vX.Y.Z`。
+标签被移动过（重打）时，推送需加 `--force`，否则远端会拒绝 `already exists`。
 
 ## 不入库的东西
 
-`.gitignore` 已排除运行期产物：`vdl/.venv/`、`vdl/bin/`（自动下载的内核与 ffmpeg）、`vdl/downloads/`、`vdl/tasks.json`、`vdl/settings.json`、Gradle 的 `build/`、`local.properties`、`__pycache__`、`.DS_Store`。
+仓库里只放源码与源资源，编译产物与运行数据一律排除：
 
-唯一特意保留的二进制是 `vdl-mobile/app/src/main/jniLibs/arm64-v8a/libffmpeg.so`（约 6.9 MB）——它无法自动再生，不带上就会打出一个没有 ffmpeg 能力的 APK。
+- **编译产物目录**：`build/`、`out/`、`bin/`、`obj/`、`dist/`、`.gradle/`、`.kotlin/`、`.cxx/`、`captures/`
+- **编译产物文件**：`*.class`、`*.dex`、`*.apk`、`*.aab`、`*.aar`、`*.o`、`*.so`、`*.dylib`、`*.jar`
+- **Python 运行环境**：`.venv/`、`__pycache__/`、`*.pyc`
+- **本项目运行数据**：`vdl/downloads/`、`vdl/bin/`（自动下载的 yt-dlp 与 ffmpeg）、`vdl/tasks.json`、`vdl/settings.json`、`vdl/*.log`
+- **本机配置与密钥**：`local.properties`、`*.jks`、`*.keystore`
+- **编辑器与系统**：`.idea/`、`.vscode/`、`.DS_Store`
+
+有两个二进制是例外，**必须随仓库分发**，否则 clone 后无法构建出完整功能：
+
+| 文件 | 大小 | 为什么必须在库里 |
+| --- | --- | --- |
+| `vdl-mobile/gradle/wrapper/gradle-wrapper.jar` | 52 KB | `./gradlew` 的引导程序，缺了无法启动 Gradle |
+| `vdl-mobile/app/src/main/jniLibs/arm64-v8a/libffmpeg.so` | 6.9 MB | 无法自动再生，缺了打出的 APK 不能合并音视频流（高清画质失效） |
 
 ## 免责声明
 

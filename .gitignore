@@ -1,32 +1,134 @@
-# ---- Python ----
+# =========================================================
+# 本项目 .gitignore
+# 约定：先写通用规则（文件类型 / 目录），项目特定路径放中间，
+#       最后写「必须入库」的例外，例外放最后才能生效。
+# =========================================================
+
+# ---------------- Python ----------------
 __pycache__/
 *.py[cod]
-*.egg-info/
+*$py.class
+*.pyo
+
+# 虚拟环境
 .venv/
 venv/
+env/
+ENV/
 
-# 运行数据：下载产物、任务记录、用户设置、日志，一律不入库
+# 打包产物
+*.egg-info/
+.eggs/
+*.egg
+*.whl
+
+# Python 工具缓存与覆盖率
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+*.cover
+
+# Jupyter
+.ipynb_checkpoints/
+
+# ---------------- 编译产物目录（一律不入库）----------------
+build/
+out/
+bin/
+obj/
+dist/
+target/
+DerivedData/
+.cxx/
+captures/
+.gradle/
+.kotlin/
+.history/
+
+# ---------------- 编译产物文件（一律不入库）----------------
+*.class
+*.dex
+*.jar
+*.aar
+*.apk
+*.aab
+*.ap_
+*.hprof
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+*.pdb
+
+# ---------------- 本项目运行数据 ----------------
+# 下载产物、任务记录、用户设置、日志、自动下载的内核，一律不入库
 vdl/downloads/
 vdl/tasks.json
 vdl/settings.json
 vdl/*.log
-vdl/bin/
 
-# ---- Android / Gradle ----
-vdl-mobile/.gradle/
-vdl-mobile/build/
-vdl-mobile/app/build/
-vdl-mobile/.kotlin/
-vdl-mobile/local.properties
-*.apk
-*.aab
+# ---------------- Android / Gradle 项目配置 ----------------
+local.properties
+.local
+*.iml
+*.ipr
+*.iws
+
+# 签名与打包密钥
 *.jks
 *.keystore
 
-# 注意：app/src/main/jniLibs/arm64-v8a/libffmpeg.so 是构建必需的预编译库，
-# 无法自动再生，必须入库，否则 clone 后打出的 APK 没有 ffmpeg 功能。
-
-# ---- 编辑器 / 系统 ----
+# ---------------- IDE / 编辑器 ----------------
 .idea/
-.DS_Store
+.vscode/
+.settings/
+.project
+.classpath
+
+# 编辑器临时文件与合并残留
 *.swp
+*.swo
+*.swn
+*~
+*.orig
+*.rej
+
+# ---------------- macOS ----------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+
+# ---------------- 密钥 / 凭证 ----------------
+*.pem
+*.key
+*.p12
+secrets.properties
+
+# ---------------- 本地开发辅助文件 ----------------
+# 只在作者本机使用，不入库
+.trae/
+release.sh
+
+# =========================================================
+# 必须入库的例外（必须放在文件最末尾，否则会被上面的通配规则覆盖）
+# =========================================================
+
+# gradle-wrapper.jar 缺了 clone 后无法构建
+!vdl-mobile/gradle/wrapper/gradle-wrapper.jar
+
+# libffmpeg.so 无法自动再生，缺了打出的 APK 没有 ffmpeg 功能
+!vdl-mobile/app/src/main/jniLibs/**/*.so
