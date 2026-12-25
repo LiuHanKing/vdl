@@ -30,3 +30,20 @@
 
 - 如果目标是「一套代码覆盖 Android、iOS、macOS、Windows」，并且需要在企业内网环境中长期维护，首选 Flutter。
 - 如果团队已有 Java/Kotlin 或 Oracle 后端背景，并希望复用后端的数据模型和逻辑，首选 Kotlin Multiplatform + Compose Multiplatform。
+
+## 版本管理
+
+- 项目已纳入 Git 管理，每次「打包出可用 APK / 可运行的桌面版」才迭代版本号，且由用户决定是否迭代。
+- 版本号唯一来源是 `vdl/version.py` 里的 `VERSION`，不要手改 Gradle 或 Manifest 里的版本。
+  - Gradle 构建时自动读取该文件，推导 `versionName` 与 `versionCode`（1.0.0 → 10000）。
+  - 页面标题、页面内版本号、桌面启动提示全部由它渲染。
+- 每次迭代版本必须打平台标签，命名固定为 `android-vX.Y.Z` 与 `macos-vX.Y.Z`。
+- 迭代流程统一走脚本，不要手工改版本再手工打标签：
+
+  ```bash
+  ./release.sh 1.0.1            # 两个平台都打标签
+  ./release.sh 1.0.1 android    # 只打 Android
+  ./release.sh 1.0.1 macos      # 只打 macOS
+  ```
+
+- 打标签前必须确认构建通过并已在真机 / 本机验证功能可用。
