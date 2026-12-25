@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -25,9 +27,31 @@ val vdlVersionCode: Int = run {
     major * 10000 + minor * 100 + patch
 }
 
+// 正式签名：密钥库与密码只从 local.properties（不入库）读取，代码里绝不出现明文。
+val vdlProps = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+val vdlStoreFile: String? = vdlProps.getProperty("vdl.storeFile")?.takeIf { it.isNotBlank() }
+val vdlStorePassword: String? = vdlProps.getProperty("vdl.storePassword")
+val vdlKeyAlias: String? = vdlProps.getProperty("vdl.keyAlias")
+val vdlKeyPassword: String? = vdlProps.getProperty("vdl.keyPassword")
+val vdlHasSigning: Boolean = vdlStoreFile != null && rootProject.file(vdlStoreFile).exists()
+
 android {
     namespace = "com.vdl.mobile"
     compileSdk = 36
+
+    signingConfigs {
+        if (vdlHasSigning) {
+            create("release") {
+                storeFile = rootProject.file(vdlStoreFile!!)
+                storePassword = vdlStorePassword
+                keyAlias = vdlKeyAlias
+                keyPassword = vdlKeyPassword
+            }
+        }
+    }
 
     defaultConfig {
         applicationId = "com.vdl.mobile"
@@ -49,6 +73,10 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // 有正式密钥库时自动签名；没有则仍产出 unsigned 包，不阻断他人本地构建。
+            if (vdlHasSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
