@@ -1,3 +1,4 @@
+import com.android.build.api.variant.impl.VariantOutputImpl
 import java.util.Properties
 
 plugins {
@@ -25,6 +26,18 @@ val vdlVersionCode: Int = run {
     val minor = parts.getOrElse(1) { 0 }
     val patch = parts.getOrElse(2) { 0 }
     major * 10000 + minor * 100 + patch
+}
+
+// git 短哈希：打在 APK 文件名上，方便一眼看出是哪个提交构建出来的。
+val vdlGitId: String = run {
+    try {
+        providers.exec {
+            commandLine("git", "rev-parse", "--short", "HEAD")
+            workingDir = rootProject.projectDir
+        }.standardOutput.asText.get().trim().ifBlank { "nogit" }
+    } catch (e: Exception) {
+        "nogit"
+    }
 }
 
 // 正式签名：密钥库与密码只从 local.properties（不入库）读取，代码里绝不出现明文。
@@ -91,6 +104,17 @@ android {
     packaging {
         jniLibs {
             useLegacyPackaging = true
+        }
+    }
+}
+
+// 产物文件名带上版本号与构建类型，避免拿到一个不知道是哪个版本的 app-release.apk。
+androidComponents {
+    onVariants { variant ->
+        variant.outputs.forEach { output ->
+            (output as VariantOutputImpl).outputFileName.set(
+                "app-${variant.buildType}-vdl-${vdlVersion}-${vdlGitId}.apk"
+            )
         }
     }
 }
